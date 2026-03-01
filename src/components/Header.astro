@@ -1,0 +1,14 @@
+---
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <nav>
+    <a href="/" class="site-name">Post Suspenders</a>
+    <ul>
+      <li><a href="/" class:list={[{ active: currentPath === '/' }]}>Home</a></li>
+      <li><a href="/tags" class:list={[{ active: currentPath.startsWith('/tags') }]}>Tags</a></li>
+      <li><a href="/rss.xml" target="_blank">RSS</a></li>
+    </ul>
+  </nav>
+</header>

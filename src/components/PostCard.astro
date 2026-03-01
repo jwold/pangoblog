@@ -1,0 +1,32 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  date: Date;
+  excerpt?: string;
+  tags?: string[];
+}
+
+const { id, title, date, excerpt, tags = [] } = Astro.props;
+
+const formattedDate = date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<article class="post-card">
+  <a href={`/blog/${id}`}>
+    <h2>{title}</h2>
+  </a>
+  <time datetime={date.toISOString()}>{formattedDate}</time>
+  {excerpt && <p>{excerpt}</p>}
+  {tags.length > 0 && (
+    <ul class="tag-list">
+      {tags.map((tag) => (
+        <li><a href={`/tags/${tag}`}>{tag}</a></li>
+      ))}
+    </ul>
+  )}
+</article>

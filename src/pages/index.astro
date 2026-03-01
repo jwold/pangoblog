@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SEO from '../components/SEO.astro';
+import PostCard from '../components/PostCard.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout>
+  <SEO slot="head" title="Post Suspenders" />
+  <section class="post-list">
+    <h1>Posts</h1>
+    {posts.length === 0 && <p>No posts yet. Check back soon.</p>}
+    {posts.map((post) => (
+      <PostCard
+        id={post.id}
+        title={post.data.title}
+        date={post.data.date}
+        excerpt={post.data.excerpt}
+        tags={post.data.tags}
+      />
+    ))}
+  </section>
+</BaseLayout>
