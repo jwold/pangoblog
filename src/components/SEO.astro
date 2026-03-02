@@ -4,6 +4,7 @@ interface Props {
   description?: string;
   canonicalURL?: string;
   ogImage?: string;
+  ogType?: 'website' | 'article';
 }
 
 const {
@@ -11,6 +12,7 @@ const {
   description = 'Post Suspenders — a blog held together by curiosity and markdown.',
   canonicalURL = Astro.url.href,
   ogImage,
+  ogType = 'website',
 } = Astro.props;
 
 const siteName = 'Post Suspenders';
@@ -22,7 +24,7 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
 <link rel="canonical" href={canonicalURL} />
 
 <!-- Open Graph -->
-<meta property="og:type" content="article" />
+<meta property="og:type" content={ogType} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalURL} />

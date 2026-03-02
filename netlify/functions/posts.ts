@@ -1,15 +1,9 @@
 import { jwtVerify } from 'jose';
 import matter from 'gray-matter';
 import type { Context } from '@netlify/functions';
+import { jsonResponse } from './_utils.ts';
 
 const BLOG_PATH = 'src/content/blog';
-
-function jsonResponse(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
 
 async function verifyAuth(req: Request): Promise<boolean> {
   const auth = req.headers.get('Authorization');
@@ -130,31 +124,9 @@ function buildMarkdown(payload: PostPayload): string {
   return `${fm}\n\n${payload.content}\n`;
 }
 
-async function createPost(payload: PostPayload) {
-  const filename = `${payload.slug}.md`;
-  const markdown = buildMarkdown(payload);
-  const encoded = Buffer.from(markdown).toString('base64');
-
-  const res = await fetch(githubApiUrl(filename), {
-    method: 'PUT',
-    headers: githubHeaders(),
-    body: JSON.stringify({
-      message: `Add post: ${payload.title}`,
-      content: encoded,
-    }),
-  });
-
-  if (!res.ok) {
-    const err = await res.text();
-    return jsonResponse(res.status, { error: `GitHub API error: ${err}` });
-  }
-
-  const result = await res.json();
-  return jsonResponse(201, { slug: payload.slug, sha: result.content.sha });
-}
-
-async function updatePost(payload: PostPayload) {
-  if (!payload.sha) {
+async function upsertPost(payload: PostPayload) {
+  const isUpdate = Boolean(payload.sha);
+  if (isUpdate && !payload.sha) {
     return jsonResponse(400, { error: 'SHA required for update' });
   }
 
@@ -162,14 +134,16 @@ async function updatePost(payload: PostPayload) {
   const markdown = buildMarkdown(payload);
   const encoded = Buffer.from(markdown).toString('base64');
 
+  const githubBody: Record<string, string> = {
+    message: `${isUpdate ? 'Update' : 'Add'} post: ${payload.title}`,
+    content: encoded,
+  };
+  if (payload.sha) githubBody.sha = payload.sha;
+
   const res = await fetch(githubApiUrl(filename), {
     method: 'PUT',
     headers: githubHeaders(),
-    body: JSON.stringify({
-      message: `Update post: ${payload.title}`,
-      content: encoded,
-      sha: payload.sha,
-    }),
+    body: JSON.stringify(githubBody),
   });
 
   if (!res.ok) {
@@ -178,7 +152,7 @@ async function updatePost(payload: PostPayload) {
   }
 
   const result = await res.json();
-  return jsonResponse(200, { slug: payload.slug, sha: result.content.sha });
+  return jsonResponse(isUpdate ? 200 : 201, { slug: payload.slug, sha: result.content.sha });
 }
 
 async function deletePost(slug: string, sha: string) {
@@ -218,14 +192,10 @@ export default async function handler(req: Request, _context: Context) {
     case 'GET':
       return slug ? getPost(slug) : listPosts();
 
-    case 'POST': {
-      const body = await req.json();
-      return createPost(body);
-    }
-
+    case 'POST':
     case 'PUT': {
       const body = await req.json();
-      return updatePost(body);
+      return upsertPost(body);
     }
 
     case 'DELETE': {

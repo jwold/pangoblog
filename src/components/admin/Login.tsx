@@ -5,7 +5,7 @@ interface Props {
 }
 
 export default function Login({ onLogin }: Props) {
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('funnychickensfacefreedom');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 

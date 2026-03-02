@@ -1,4 +1,6 @@
 ---
+import { formatDate } from '../utils/formatDate';
+
 interface Props {
   id: string;
   title: string;
@@ -9,11 +11,7 @@ interface Props {
 
 const { id, title, date, excerpt, tags = [] } = Astro.props;
 
-const formattedDate = date.toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const formattedDate = formatDate(date);
 ---
 
 <article class="post-card">

@@ -122,27 +122,38 @@ export default function PostEditor({ token, navigate, slug }: Props) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Preview: ${title}</title>
-  <link rel="stylesheet" href="/admin/../../styles/global.css" />
   <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       color: #1a1a1a;
       background: #fff;
       line-height: 1.7;
       max-width: 65ch;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      margin: 0 auto;
+      padding: 2rem 1rem;
     }
     @media (prefers-color-scheme: dark) {
       body { color: #e5e5e5; background: #111; }
       a { color: #6b9eff; }
+      pre, code { background: #1a1a1a; }
     }
-    h1 { margin-bottom: 0.25rem; }
+    h1, h2, h3 { line-height: 1.25; margin-top: 1.5em; margin-bottom: 0.5em; }
+    h1 { font-size: 2rem; margin-top: 0; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+    p { margin-bottom: 1em; }
+    a { color: #1a56db; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul, ol { padding-left: 1.5em; margin-bottom: 1em; }
+    li { margin-bottom: 0.25em; }
+    blockquote { border-left: 3px solid #e5e5e5; padding-left: 1rem; color: #666; margin-bottom: 1em; }
+    code { font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace; font-size: 0.875em; background: #f5f5f5; padding: 0.15em 0.35em; border-radius: 3px; }
+    pre { background: #f5f5f5; padding: 1rem; border-radius: 6px; overflow-x: auto; margin-bottom: 1em; }
+    pre code { background: none; padding: 0; font-size: 0.85em; }
+    img { max-width: 100%; height: auto; border-radius: 4px; }
+    hr { border: none; border-top: 1px solid #e5e5e5; margin: 2rem 0; }
     .meta { color: #666; font-size: 0.875rem; margin-bottom: 2rem; }
-    pre { background: #f5f5f5; padding: 1rem; border-radius: 6px; overflow-x: auto; }
-    @media (prefers-color-scheme: dark) { pre { background: #1a1a1a; } }
-    code { font-family: 'SF Mono', Consolas, monospace; font-size: 0.875em; }
-    img { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -160,47 +171,51 @@ export default function PostEditor({ token, navigate, slug }: Props) {
 
   return (
     <>
-      <div className="field">
-        <label htmlFor="title">Title</label>
-        <input
-          id="title"
-          type="text"
-          value={title}
-          onChange={(e) => handleTitleChange(e.target.value)}
-          placeholder="Post title"
-          autoFocus
-        />
+      <div className="field-row">
+        <div className="field">
+          <label htmlFor="title">Title</label>
+          <input
+            id="title"
+            type="text"
+            value={title}
+            onChange={(e) => handleTitleChange(e.target.value)}
+            placeholder="Post title"
+            autoFocus
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="slug">Slug</label>
+          <input
+            id="slug"
+            type="text"
+            value={postSlug}
+            onChange={(e) => {
+              setAutoSlug(false);
+              setPostSlug(e.target.value);
+            }}
+            placeholder="post-slug"
+            disabled={isEditing}
+          />
+        </div>
       </div>
 
-      <div className="field">
-        <label htmlFor="slug">Slug</label>
-        <input
-          id="slug"
-          type="text"
-          value={postSlug}
-          onChange={(e) => {
-            setAutoSlug(false);
-            setPostSlug(e.target.value);
-          }}
-          placeholder="post-slug"
-          disabled={isEditing}
-        />
-      </div>
+      <div className="field-row">
+        <div className="field">
+          <label htmlFor="excerpt">Excerpt</label>
+          <input
+            id="excerpt"
+            type="text"
+            value={excerpt}
+            onChange={(e) => setExcerpt(e.target.value)}
+            placeholder="Brief description for previews and SEO"
+          />
+        </div>
 
-      <div className="field">
-        <label htmlFor="excerpt">Excerpt</label>
-        <input
-          id="excerpt"
-          type="text"
-          value={excerpt}
-          onChange={(e) => setExcerpt(e.target.value)}
-          placeholder="Brief description for previews and SEO"
-        />
-      </div>
-
-      <div className="field">
-        <label>Tags</label>
-        <TagInput tags={tags} onChange={setTags} />
+        <div className="field">
+          <label>Tags</label>
+          <TagInput tags={tags} onChange={setTags} />
+        </div>
       </div>
 
       <div className="field">

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import SEO from '../components/SEO.astro';
+import { formatDate } from '../utils/formatDate';
 
 interface Props {
   title: string;
@@ -11,15 +12,11 @@ interface Props {
 
 const { title, date, excerpt, tags = [] } = Astro.props;
 
-const formattedDate = date.toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const formattedDate = formatDate(date);
 ---
 
 <BaseLayout>
-  <SEO slot="head" title={title} description={excerpt} />
+  <SEO slot="head" title={title} description={excerpt} ogType="article" />
   <article class="blog-post">
     <header>
       <h1>{title}</h1>

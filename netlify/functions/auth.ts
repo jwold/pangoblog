@@ -1,12 +1,6 @@
 import { SignJWT } from 'jose';
 import type { Context } from '@netlify/functions';
-
-function jsonResponse(status: number, body: Record<string, unknown>) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
+import { jsonResponse } from './_utils.ts';
 
 export default async function handler(req: Request, _context: Context) {
   if (req.method === 'OPTIONS') {
